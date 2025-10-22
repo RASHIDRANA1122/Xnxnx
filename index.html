@@ -1,0 +1,104 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Share on Facebook — Vercel demo</title>  <!-- Open Graph / Facebook preview tags -->  <meta property="og:title" content="My Awesome Page" />
+  <meta property="og:description" content="Short description that appears on Facebook shares." />
+  <meta property="og:image" content="https://i.postimg.cc/SNbVC0d3/Screenshot-2025-1022-060155.png" />
+  <meta property="og:url" content="https://son-three.vercel.app/" />
+  <meta property="og:type" content="website" />  <!-- Twitter card -->  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="My Awesome Page" />
+  <meta name="twitter:description" content="Short description that appears on Twitter shares." />
+  <meta name="twitter:image" content="https://i.postimg.cc/SNbVC0d3/Screenshot-2025-1022-060155.png" />  <style>
+    :root{font-family:Inter,system-ui,Arial,Helvetica,sans-serif}
+    body{margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center;background:#f4f6f8}
+    .card{width:940px;max-width:95%;background:#fff;border-radius:12px;box-shadow:0 6px 30px rgba(8,20,40,.08);overflow:hidden}
+    .hero{position:relative;height:520px;background:#222 url('https://i.postimg.cc/SNbVC0d3/Screenshot-2025-1022-060155.png') center/cover no-repeat}
+    .overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%, rgba(0,0,0,.45) 100%)}
+    .meta{position:absolute;left:24px;bottom:24px;color:#fff}
+    h1{margin:0 0 6px;font-size:22px;line-height:1.05}
+    p{margin:0;opacity:.95}
+
+    .controls{display:flex;gap:12px;padding:18px;border-top:1px solid #eee;align-items:center}
+    .btn{background:#1877f2;color:#fff;padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+    .btn.ghost{background:#fff;color:#111;border:1px solid #ddd}
+    .copyWrap{display:flex;align-items:center;gap:10px}
+
+    .idLogo{width:56px;height:56px;border-radius:12px;display:inline-grid;place-items:center;cursor:pointer;border:2px solid #fff;box-shadow:0 6px 18px rgba(2,6,23,.15)}
+    .idLogo img{width:40px;height:40px;object-fit:contain}
+
+    .toast{position:fixed;right:20px;bottom:20px;background:#111;color:#fff;padding:10px 14px;border-radius:10px;opacity:0;transform:translateY(10px);transition:all .22s ease}
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    @media (max-width:640px){.hero{height:320px}}
+  </style></head>
+<body>
+  <div class="card">
+    <div class="hero" id="hero">
+      <div class="overlay"></div>
+      <div class="meta">
+        <h1 id="pageTitle">My Awesome Page</h1>
+        <p id="pageDesc">Short description for Facebook preview.</p>
+      </div><div style="position:absolute;right:18px;top:18px;">
+    <div class="idLogo" id="idLogo" title="Click to copy page link">
+      <a href="https://son-three.vercel.app/" target="_blank">
+        <img src="https://i.postimg.cc/SNbVC0d3/Screenshot-2025-1022-060155.png" alt="ID logo" />
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="fbShare">Share on Facebook</button>
+  <div class="copyWrap">
+    <button class="btn ghost" id="copyBtn">Copy link</button>
+    <input type="text" id="linkInput" style="flex:1;padding:10px;border:1px solid #e6e6e6;border-radius:8px" readonly />
+  </div>
+</div>
+
+  </div>  <div class="toast" id="toast">Copied to clipboard</div>  <script>
+    const defaultData = {
+      title: document.querySelector('meta[property="og:title"]').content || document.title,
+      description: document.querySelector('meta[property="og:description"]').content || '',
+      image: document.querySelector('meta[property="og:image"]').content || '',
+      url: 'https://son-three.vercel.app/'
+    };
+
+    document.getElementById('pageTitle').textContent = defaultData.title;
+    document.getElementById('pageDesc').textContent = defaultData.description;
+    document.getElementById('hero').style.backgroundImage = `url('${defaultData.image}')`;
+    document.getElementById('linkInput').value = defaultData.url;
+
+    document.getElementById('fbShare').addEventListener('click', () => {
+      const shareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(defaultData.url);
+      window.open(shareUrl, '_blank', 'noopener,noreferrer,width=900,height=600');
+    });
+
+    const toast = document.getElementById('toast');
+    function showToast(text = 'Copied to clipboard'){
+      toast.textContent = text; toast.classList.add('show');
+      setTimeout(()=>toast.classList.remove('show'),1400);
+    }
+
+    async function copyText(txt){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(txt);
+        showToast('Link copied');
+        return true;
+      } else {
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+        ta.select(); try{ document.execCommand('copy'); showToast('Link copied'); }catch(e){showToast('Copy failed')}
+        ta.remove();
+      }
+    }
+
+    document.getElementById('idLogo').addEventListener('click', async (e) => {
+      await copyText(defaultData.url);
+      const el = e.currentTarget; el.style.transform = 'scale(.96)'; setTimeout(()=>el.style.transform='scale(1)',180);
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', ()=>copyText(defaultData.url));
+  </script></body>
+</html>
